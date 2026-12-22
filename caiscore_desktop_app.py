@@ -317,7 +317,7 @@ class CAIScoreApp:
                 reader = csv.DictReader(f)
                 for r in reader:
                     if not r.get("Immune_Escape_Ability"):
-                        r["Immune_Escape_Ability"] = self.classify_escape(float(r.get("Total_Points", 0) or 0))
+                        r["Immune_Escape_Ability"] = "NA"
                     rows.append(r)
             self.rows = rows
             self.render_results()
@@ -325,13 +325,6 @@ class CAIScoreApp:
         except Exception as e:
             self.status_var.set(self.t("预测失败", "Prediction failed"))
             messagebox.showerror(self.t("错误", "Error"), str(e))
-
-    def classify_escape(self, points):
-        if points < 80:
-            return "Low"
-        if points < 120:
-            return "Medium"
-        return "High"
 
     def render_results(self):
         for i in self.tree.get_children():

@@ -113,13 +113,13 @@ out <- data.frame(
   stringsAsFactors = FALSE
 )
 
-classify_escape <- function(total_points) {
-  # Keep as a simple deterministic rule for local app output.
-  # Thresholds can be replaced by your web production thresholds if needed.
-  if (is.na(total_points)) return(NA_character_)
-  if (total_points < 80) return("Low")
-  if (total_points < 120) return("Medium")
-  return("High")
+classify_escape <- function(caiscore, total_points) {
+  if (is.na(caiscore) || is.na(total_points)) return(NA_character_)
+  high_caiscore <- caiscore > 2.3
+  high_points <- total_points > 100
+  if (high_caiscore && high_points) return("High")
+  if (high_caiscore || high_points) return("Medium")
+  return("Low")
 }
 
 for (i in seq_len(nrow(out))) {
@@ -138,7 +138,7 @@ for (i in seq_len(nrow(out))) {
   out$OS_3_Year[i] <- round(surv_estimator(1095, lp = patient_lp), 3)
   out$OS_4_Year[i] <- round(surv_estimator(1460, lp = patient_lp), 3)
   out$OS_5_Year[i] <- round(surv_estimator(1825, lp = patient_lp), 3)
-  out$Immune_Escape_Ability[i] <- classify_escape(out$Total_Points[i])
+  out$Immune_Escape_Ability[i] <- classify_escape(out$CAIScore[i], patient_points)
 }
 
 write.csv(out, out_csv, row.names = FALSE, fileEncoding = "UTF-8")
