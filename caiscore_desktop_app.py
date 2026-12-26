@@ -21,8 +21,8 @@ def detect_rscript(base_dir: Path):
             return str(p)
 
     candidates = [
-        r"D:\R\R-4.3.1\bin\Rscript.exe",
-        r"D:\R\R-4.3.1\bin\x64\Rscript.exe",
+
+
         r"C:\Program Files\R\R-4.3.1\bin\Rscript.exe",
         r"C:\Program Files\R\R-4.3.1\bin\x64\Rscript.exe",
         "/Library/Frameworks/R.framework/Resources/bin/Rscript",
@@ -42,13 +42,13 @@ def detect_rscript(base_dir: Path):
 class CAIScoreApp:
     def __init__(self, root):
         self.root = root
-        self.exe_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path.cwd()
+        self.exe_dir = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
         self.base_dir = Path(sys._MEIPASS) if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS") else Path(__file__).resolve().parent
         self.rows = []
         self.lang = "zh"
         self.rscript = detect_rscript(self.exe_dir)
 
-        self.root.title("CAIScore Desktop App")
+        self.root.title("CAIScore Desktop App v1.1.0")
         self.root.geometry("1280x860")
         self.root.minsize(1100, 760)
         self.root.configure(bg="#EFF3F7")
@@ -113,7 +113,7 @@ class CAIScoreApp:
         self.file_label = ttk.Label(form)
         self.file_label.grid(row=0, column=0, sticky="w")
         self.file_var = tk.StringVar()
-        ttk.Entry(form, textvariable=self.file_var, width=94).grid(row=1, column=0, columnspan=2, sticky="we", padx=(0, 8), pady=(4, 8))
+        ttk.Entry(form, textvariable=self.file_var, width=30).grid(row=1, column=0, columnspan=2, sticky="we", padx=(0, 8), pady=(4, 8))
         self.file_btn = ttk.Button(form, command=self.pick_file)
         self.file_btn.grid(row=1, column=2, padx=(0, 8), pady=(4, 8))
 
@@ -138,8 +138,8 @@ class CAIScoreApp:
         self.save_btn = ttk.Button(form, command=self.export_csv)
         self.save_btn.grid(row=1, column=6, pady=(4, 8))
 
-        self.hint_label = ttk.Label(form, style="Hint.TLabel")
-        self.hint_label.grid(row=2, column=0, columnspan=7, sticky="w")
+        self.hint_label = ttk.Label(form, style="Hint.TLabel", wraplength=965, justify="left")
+        self.hint_label.grid(row=2, column=0, columnspan=9, sticky="w")
 
         self.status_var = tk.StringVar(value="")
         ttk.Label(container, textvariable=self.status_var, foreground="#2E4F66").pack(anchor="w", pady=(6, 8))
@@ -152,7 +152,7 @@ class CAIScoreApp:
         self.metric_tree = ttk.Treeview(basic_box, columns=["Metric", "Value"], show="headings", height=4)
         self.metric_tree.heading("Metric", text="Metric")
         self.metric_tree.heading("Value", text="Value")
-        self.metric_tree.column("Metric", width=220, anchor="w")
+        self.metric_tree.column("Metric", width=410, minwidth=380, anchor="w")
         self.metric_tree.column("Value", width=140, anchor="center")
         self.metric_tree.pack(fill="both", expand=True)
 
@@ -165,7 +165,7 @@ class CAIScoreApp:
         result_box = ttk.LabelFrame(container, style="Section.TLabelframe", padding=10)
         result_box.pack(fill="both", expand=True)
         self.columns = [
-            "SampleID", "CAIScore", "Age", "Stage", "Total_Points", "Immune_Escape_Ability",
+            "SampleID", "CAIScore", "Age", "Stage", "Total_Points", "Potential_Immune_Escape_Stratum",
             "OS_1_Year", "OS_2_Year", "OS_3_Year", "OS_4_Year", "OS_5_Year",
         ]
         self.tree = ttk.Treeview(result_box, columns=self.columns, show="headings")
@@ -173,7 +173,7 @@ class CAIScoreApp:
             self.tree.heading(c, text=c)
             self.tree.column(c, width=116, anchor="center")
         self.tree.column("SampleID", width=160, anchor="w")
-        self.tree.column("Immune_Escape_Ability", width=150, anchor="center")
+        self.tree.column("Potential_Immune_Escape_Stratum", width=255, minwidth=220, anchor="center")
         self.tree.bind("<<TreeviewSelect>>", self.on_row_select)
         self.tree.grid(row=0, column=0, sticky="nsew")
 
@@ -187,20 +187,21 @@ class CAIScoreApp:
         result_box.rowconfigure(0, weight=1)
 
     def _refresh_text(self):
-        self.title_label.config(text=self.t("CAIScore 肝癌临床预测软件", "CAIScore Clinical Prediction App"))
+        self.tree.heading("Potential_Immune_Escape_Stratum",text=self.t("潜在免疫逃逸评分分层","Potential Immune Escape Stratum"))
+        self.title_label.config(text=self.t("CAIScore 肝癌预后评估 · 仅供研究", "CAIScore · Research use only"))
         self.lang_btn.config(text="English" if self.lang == "zh" else "中文")
         self.file_label.config(text=self.t("表达矩阵文件", "Expression Matrix File"))
         self.file_btn.config(text=self.t("选择文件", "Browse"))
         self.sample_btn.config(text=self.t("加载示例", "Load Sample"))
         self.download_sample_btn.config(text=self.t("下载示例", "Download Sample"))
-        self.age_label.config(text=self.t("年龄", "Age"))
+        self.age_label.config(text=self.t("年龄（岁）", "Age (years)"))
         self.stage_label.config(text=self.t("TNM Stage", "TNM Stage"))
         self.run_btn.config(text=self.t("Run", "Run"))
         self.save_btn.config(text=self.t("导出CSV", "Export CSV"))
         self.hint_label.config(
             text=self.t(
-                "输入要求：行是基因名，列是样本名。第一列必须是基因名，后续列是样本表达值。",
-                "Input requirement: rows are genes and columns are samples. First column must be gene names; remaining columns are sample expression values."
+                "各样本共用年龄和分期。潜在免疫逃逸评分分层依据未舍入的 CAIScore > 2.3 和列线图总分 > 100。两项均满足为高，仅一项为中，均不满足为低。该分层仅供研究，不能直接判断免疫治疗获益。",
+                "All samples share age and stage. Potential immune escape strata use unrounded CAIScore > 2.3 and nomogram total points > 100. High meets both criteria, Medium one, and Low neither. Treatment benefit is not established."
             )
         )
         self.status_var.set(self.t("就绪", "Ready"))
@@ -221,10 +222,9 @@ class CAIScoreApp:
 
     def _find_sample_expr(self):
         candidates = [
-            self.exe_dir / "sample_data" / "test_expression.txt",
+            self.base_dir / "sample_data" / "test_expression.txt",
             self.exe_dir / "caiscore_source" / "test_expression.txt",
-            self.base_dir / "caiscore_source" / "test_expression.txt",
-            Path(r"D:\文献+论文\生信\CAIScore\在线网站\test_expression.txt"),
+            self.exe_dir / "sample_data" / "test_expression.txt",
         ]
         for p in candidates:
             if p.exists():
@@ -270,6 +270,7 @@ class CAIScoreApp:
             capture_output=True,
             text=True,
             check=False,
+            errors="replace",
             startupinfo=startupinfo,
             creationflags=creationflags,
         )
@@ -284,25 +285,31 @@ class CAIScoreApp:
             return
         try:
             age = float(self.age_var.get().strip())
+            if not 0 < age <= 120:
+                raise ValueError()
         except Exception:
-            messagebox.showerror(self.t("错误", "Error"), self.t("年龄必须为数字。", "Age must be numeric."))
+            messagebox.showerror(self.t("错误", "Error"), self.t("请输入实际年龄（大于 0 且不超过 120 岁）。", "Enter age in years (0 < age <= 120)."))
+            return
+        if not (16 <= age <= 85) and not messagebox.askokcancel(
+                self.t("超出训练范围","Age outside training range"),
+                self.t("训练队列年龄为 16–85 岁。继续研究性计算？","Training ages were 16–85. Continue for research?")):
             return
         stage = self.stage_var.get().strip()
         if stage not in {"Stage I", "Stage II", "Stage III", "Stage IV"}:
             messagebox.showerror(self.t("错误", "Error"), self.t("Stage 必须是 I/II/III/IV。", "Stage must be I/II/III/IV."))
             return
 
-        # Check both exe_dir (allows external patch) and base_dir (MEIPASS bundle)
-        script_path = self.exe_dir / "caiscore_predict_cli.R"
-        if not script_path.exists():
-            script_path = self.base_dir / "caiscore_predict_cli.R"
+        script_path = self.base_dir / "caiscore_predict_cli.R"
         if not script_path.exists():
             messagebox.showerror(self.t("错误", "Error"), f"Missing script: {script_path}")
             return
 
-        out_csv = Path(tempfile.gettempdir()) / "caiscore_last_result.csv"
-        cmd = [self.rscript, str(script_path), str(self.base_dir), expr_file, str(age), stage, str(out_csv)]
+        private_dir = tempfile.TemporaryDirectory(prefix="cai_")
+        out_csv = Path(private_dir.name) / "result.csv"
+        cmd = [self.rscript, "--vanilla", str(script_path), str(self.base_dir), expr_file, str(age), stage, str(out_csv)]
 
+        self.rows = []
+        self.render_results()
         self.status_var.set(self.t("正在计算，请稍候...", "Calculating..."))
         self.root.update_idletasks()
 
@@ -316,8 +323,8 @@ class CAIScoreApp:
             with open(out_csv, "r", encoding="utf-8-sig", newline="") as f:
                 reader = csv.DictReader(f)
                 for r in reader:
-                    if not r.get("Immune_Escape_Ability"):
-                        r["Immune_Escape_Ability"] = "NA"
+                    if not r.get("Potential_Immune_Escape_Stratum"):
+                        r["Potential_Immune_Escape_Stratum"] = "NA"
                     rows.append(r)
             self.rows = rows
             self.render_results()
@@ -325,6 +332,8 @@ class CAIScoreApp:
         except Exception as e:
             self.status_var.set(self.t("预测失败", "Prediction failed"))
             messagebox.showerror(self.t("错误", "Error"), str(e))
+        finally:
+            private_dir.cleanup()
 
     def render_results(self):
         for i in self.tree.get_children():
@@ -360,7 +369,7 @@ class CAIScoreApp:
         items = [
             ("CAIScore", row.get("CAIScore", "")),
             ("Total Points", row.get("Total_Points", "")),
-            ("Immune Escape Ability", row.get("Immune_Escape_Ability", "")),
+            (self.t("潜在免疫逃逸评分分层", "Score-Based Stratification of Potential Immune Escape"), row.get("Potential_Immune_Escape_Stratum", "")),
             ("Sample", row.get("SampleID", "")),
         ]
         for k, v in items:
@@ -447,6 +456,24 @@ class CAIScoreApp:
 
 
 def main():
+    if len(sys.argv) == 2 and sys.argv[1] == "--check-sample":
+        folder = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
+        here = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else folder
+        r = detect_rscript(here)
+        if not r:
+            sys.exit(2)
+        output = here / "CAIScore_sample_check.csv"
+        result = subprocess.run([r, "--vanilla", str(folder / "caiscore_predict_cli.R"), str(folder), str(folder / "sample_data/test_expression.txt"), "21", "Stage II", str(output)], capture_output=True, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        if result.returncode:
+            (here / "CAIScore_sample_error.txt").write_bytes(result.stderr)
+        if result.returncode:
+            sys.exit(result.returncode)
+        with output.open(encoding="utf-8-sig", newline="") as stream:
+            sample = next(csv.DictReader(stream))
+        ok = (abs(float(sample["CAIScore"])-2.54649628959469)<1e-7 and
+              float(sample["Total_Points"])==78.57 and sample["Potential_Immune_Escape_Stratum"]=="Medium" and
+              [float(sample[f"OS_{i}_Year"]) for i in range(1,6)]==[.909,.826,.786,.745,.687])
+        sys.exit(0 if ok else 3)
     root = tk.Tk()
     CAIScoreApp(root)
     root.mainloop()
