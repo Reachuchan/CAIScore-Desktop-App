@@ -52,10 +52,14 @@
 
 ## ⚡ 离线桌面端下载与使用指引
 
+新版界面打开或重置后，年龄、TNM 分期和预测结果均为空。**载入示例** 只填写示例文件、年龄和分期。点击 **开始预测** 并计算成功后，才会显示评分、分层和生存曲线。修改输入后，旧结果会清空。
+
+请从下方链接下载对应平台的压缩包。GitHub 自动生成的 Source code 压缩包对应原始发布标签。
+
 若您需要在无网络的机房或对数据保密有严格要求的环境下使用，可选择本地离线版。
 
 ### 🪟 1. Windows 用户（64位绿色便携版）
-1. **下载安装包**　👉 **[下载 CAIScore-v1.1.0-windows-x64.zip](https://github.com/Reachuchan/CAIScore-Desktop-App/releases/download/v1.1.0/CAIScore-v1.1.0-windows-x64.zip)** *(约 651 MB)*
+1. **下载安装包**　👉 **[下载 CAIScore-v1.1.0-windows-x64.zip](https://github.com/Reachuchan/CAIScore-Desktop-App/releases/download/v1.1.0/CAIScore-v1.1.0-windows-x64.zip)** *(约 652 MB)*
 2. **解压文件**　下载后完整解压到新目录（例如 `D:\CAIScore\` 或桌面）。
 3. **双击启动**　进入文件夹，直接双击 **`CAIScore.exe`** 即可打开主界面（无需额外安装 R 或 Python）。
 
@@ -98,7 +102,7 @@ PRF1	8.90	4.56	11.23
 ```
 
 > [!NOTE]
-> 上例仅展示文件格式。实际计算需与参考矩阵至少有 1,000 个共同基因。桌面端已内置标准测试文件 `test_expression.txt`，点击 **【加载示例】（Load Sample）** 即可载入。
+> 上例仅展示文件格式。实际计算需与参考矩阵至少有 1,000 个共同基因。桌面端已内置标准测试文件 `test_expression.txt`，点击 **【载入示例】（Load example）** 即可载入。
 
 ---
 
@@ -152,10 +156,14 @@ Integrating five benchmark algorithms (**AUCell**, **UCell**, **singscore**, **s
 
 ## ⚡ Offline Desktop Downloads
 
+The app starts and resets with blank age, TNM stage and results. **Load example** fills in the inputs only. Select **Run prediction** to calculate the score, stratum and survival estimates. Changing an input clears previous results.
+
+Use the platform downloads below. GitHub’s automatic Source code archives reflect the original release tag.
+
 For offline environments with strict medical confidentiality requirements:
 
 ### 🪟 1. Windows Users (64-bit Portable Edition)
-1. **Download Archive**　👉 **[Download CAIScore-v1.1.0-windows-x64.zip](https://github.com/Reachuchan/CAIScore-Desktop-App/releases/download/v1.1.0/CAIScore-v1.1.0-windows-x64.zip)** *(~651 MB)*
+1. **Download Archive**　👉 **[Download CAIScore-v1.1.0-windows-x64.zip](https://github.com/Reachuchan/CAIScore-Desktop-App/releases/download/v1.1.0/CAIScore-v1.1.0-windows-x64.zip)** *(~652 MB)*
 2. **Extract**　Unzip to a new folder (e.g. `D:\CAIScore\` or your Desktop).
 3. **Launch**　Double-click **`CAIScore.exe`** (no R or Python environment required).
 
