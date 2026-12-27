@@ -46,7 +46,7 @@
 算法基于多算法集成框架（集成 AUCell、UCell、singscore、ssGSEA 与 Seurat AddModuleScore）计算肿瘤样本的综合基因集特征活性（CAIScore），并结合患者的年龄（Age）与临床 TNM 分期（Stage），通过 Cox 比例风险回归（CPH）列线图（Nomogram）模型，估计 **1 至 5 年的总体生存概率（Overall Survival, OS）**。软件还结合 CAIScore 与列线图总分进行**潜在免疫逃逸评分分层**。
 
 > [!IMPORTANT]
-> **v1.1.0** 使用实际年龄（岁）重新拟合 Cox 模型。请使用新版重新计算旧版结果。此工具仅供科研，探索性分层不能用于判断个体免疫治疗获益或指导用药。
+> **v1.1.0** 使用实际年龄（岁）重新拟合 Cox 模型。当前下载包已修复 Windows 中文路径读取问题并简化中英文标题。请用新版重新计算 v1.0.0 的结果。此工具仅供科研，探索性分层不能用于判断个体免疫治疗获益或指导用药。
 
 ---
 
@@ -146,7 +146,7 @@ For **macOS, Windows, iPad, and Mobile users**, a zero-install online cloud edit
 Integrating five benchmark algorithms (**AUCell**, **UCell**, **singscore**, **ssGSEA**, and **AddModuleScore**), the tool quantifies composite gene signature activity (**CAIScore**). A Cox proportional hazards model combines CAIScore, age in years, and TNM stage to estimate **1- to 5-year overall survival (OS)**. CAIScore and nomogram total points also determine the **score-based stratification of potential immune escape**.
 
 > [!IMPORTANT]
-> **v1.1.0** uses a Cox model refitted with age in years. Please recalculate earlier results. For research use only. The exploratory strata do not establish individual treatment benefit.
+> **v1.1.0** uses a Cox model refitted with age in years. The refreshed download fixes Windows paths containing Chinese characters and simplifies both titles. Recalculate results from v1.0.0. For research use only. The exploratory strata do not establish individual treatment benefit.
 
 ---
 

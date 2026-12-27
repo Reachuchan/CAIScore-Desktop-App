@@ -39,6 +39,23 @@ def detect_rscript(base_dir: Path):
     return None
 
 
+def run_prediction(rscript, folder, expression, age, stage, output):
+    # Keep non-ASCII Windows paths out of Rscript's command-line conversion.
+    env = os.environ.copy()
+    if os.name == "nt":
+        for key in list(env):
+            if (key == "LANG" or key.startswith("LC_")) and env[key].lower() in ("c.utf-8", "c.utf8"):
+                del env[key]
+    def path_arg(path):
+        value = str(Path(path).absolute())
+        return "utf8hex:" + value.encode("utf-8").hex() if os.name == "nt" else value
+    return subprocess.run(
+        [rscript, "--vanilla", "caiscore_predict_cli.R", ".", path_arg(expression),
+         str(age), stage, path_arg(output)],
+        cwd=str(folder), env=env, capture_output=True,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+
+
 class CAIScoreApp:
     def __init__(self, root):
         self.root = root
@@ -188,7 +205,7 @@ class CAIScoreApp:
 
     def _refresh_text(self):
         self.tree.heading("Potential_Immune_Escape_Stratum",text=self.t("潜在免疫逃逸评分分层","Potential Immune Escape Stratum"))
-        self.title_label.config(text=self.t("CAIScore 肝癌预后评估 · 仅供研究", "CAIScore · Research use only"))
+        self.title_label.config(text=self.t("CAIScore 肝癌预后评估", "CAIScore Liver Cancer Prognosis Assessment"))
         self.lang_btn.config(text="English" if self.lang == "zh" else "中文")
         self.file_label.config(text=self.t("表达矩阵文件", "Expression Matrix File"))
         self.file_btn.config(text=self.t("选择文件", "Browse"))
@@ -256,25 +273,6 @@ class CAIScoreApp:
         self.status_var.set(self.t("示例表达矩阵已下载。", "Sample expression matrix downloaded."))
         messagebox.showinfo(self.t("完成", "Done"), self.t("示例表达矩阵已保存。", "Sample expression matrix saved."))
 
-    def _run_cmd_hidden(self, cmd):
-        startupinfo = None
-        creationflags = 0
-        if os.name == "nt":
-            startupinfo = subprocess.STARTUPINFO()
-            startupinfo.dwFlags |= subprocess.STARTF_USESHOWWINDOW
-            startupinfo.wShowWindow = 0
-            creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-
-        return subprocess.run(
-            cmd,
-            capture_output=True,
-            text=True,
-            check=False,
-            errors="replace",
-            startupinfo=startupinfo,
-            creationflags=creationflags,
-        )
-
     def run_predict(self):
         expr_file = self.file_var.get().strip()
         if not expr_file or not os.path.exists(expr_file):
@@ -306,7 +304,6 @@ class CAIScoreApp:
 
         private_dir = tempfile.TemporaryDirectory(prefix="cai_")
         out_csv = Path(private_dir.name) / "result.csv"
-        cmd = [self.rscript, "--vanilla", str(script_path), str(self.base_dir), expr_file, str(age), stage, str(out_csv)]
 
         self.rows = []
         self.render_results()
@@ -314,9 +311,9 @@ class CAIScoreApp:
         self.root.update_idletasks()
 
         try:
-            p = self._run_cmd_hidden(cmd)
+            p = run_prediction(self.rscript, self.base_dir, expr_file, age, stage, out_csv)
             if p.returncode != 0:
-                err = (p.stderr or p.stdout or "").strip()
+                err = (p.stderr or p.stdout or b"").decode("utf-8", errors="replace").strip()
                 raise RuntimeError(err if err else "R process failed.")
 
             rows = []
@@ -463,7 +460,7 @@ def main():
         if not r:
             sys.exit(2)
         output = here / "CAIScore_sample_check.csv"
-        result = subprocess.run([r, "--vanilla", str(folder / "caiscore_predict_cli.R"), str(folder), str(folder / "sample_data/test_expression.txt"), "21", "Stage II", str(output)], capture_output=True, creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
+        result = run_prediction(r, folder, folder / "sample_data/test_expression.txt", 21, "Stage II", output)
         if result.returncode:
             (here / "CAIScore_sample_error.txt").write_bytes(result.stderr)
         if result.returncode:
