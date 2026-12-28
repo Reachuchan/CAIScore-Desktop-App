@@ -25,17 +25,19 @@
 
 # 🇨🇳 简体中文
 
-## 🌟 在线免安装网页版（推荐所有用户直接使用）
+## 🌟 在线使用 CAIScore
 
-针对**苹果电脑（Mac）、Windows、iPad 以及手机用户**，我们已部署了免安装的云端计算网页版。
+无需安装。引用本工具或分享链接时，请使用主站地址。
 
-👉 **[点击直接访问 CAIScore 在线网页版（https://caiscore.crq.de5.net/）](https://caiscore.crq.de5.net/)**
+选择单个样本的表达矩阵，输入年龄和 TNM 分期，点击「开始预测」，即可查看 CAIScore、潜在免疫逃逸评分分层、1 至 5 年总体生存概率及生存曲线。也可以先点击「载入示例」试用。
 
-> [!TIP]
-> **在线版优势**
-> - **即开即用**　无需下载离线安装包，浏览器打开即可使用。
-> - **跨平台支持**　可通过 Mac、Windows 电脑或移动设备访问。
-> - **自动计算**　上传单个样本的表达谱矩阵，输入年龄与 TNM 分期，即可查看 CAIScore、潜在免疫逃逸评分分层、1 至 5 年生存概率及生存曲线。
+| 访问入口 | 何时使用 | 样本在哪里计算 |
+| --- | --- | --- |
+| **[主站 · caiscore.crq.de5.net](https://caiscore.crq.de5.net/)** | 日常使用及论文引用 | 当前浏览器，样本文件留在本机 |
+| [Cloudflare 备用地址 · caiscore.pages.dev](https://caiscore.pages.dev/) | 主域名无法访问时，打开同一应用 | 当前浏览器，样本文件留在本机 |
+| [独立备用站 · 魔搭 ModelScope](https://modelscope.cn/studios/RuiqiuChen/CAIScore) | 两个 Cloudflare 入口均不可用时 | 选择文件后，样本会上传至魔搭托管的服务器处理 |
+
+> 首次在主站或 Pages 备用地址运行预测时，浏览器需下载约 26 MB 的参考数据。请保持页面打开。仅使用获准用于研究的去标识化数据。如果数据不能上传至第三方服务器，请使用主站、Cloudflare 备用地址或离线桌面版。
 
 ---
 
@@ -111,7 +113,7 @@ PRF1	8.90	4.56	11.23
 <details>
 <summary><b>Q1: 优先推荐哪种使用方式？</b></summary>
 
-推荐使用[在线网页版](https://caiscore.crq.de5.net/)，无需下载，浏览器打开即用。网页版会将输入提交至服务器，请仅上传获准使用的去标识化数据。
+单个样本优先使用[主站](https://caiscore.crq.de5.net/)，样本在浏览器中计算。批量分析请使用离线桌面版。魔搭备用站会上传样本，使用前请确认有权向第三方服务器传输数据。
 </details>
 
 <details>
@@ -129,17 +131,19 @@ PRF1	8.90	4.56	11.23
 
 # 🇺🇸 English
 
-## 🌟 Online Web Application (Recommended for All Users)
+## 🌟 Use CAIScore online
 
-For **macOS, Windows, iPad, and Mobile users**, a zero-install online cloud edition is live:
+No installation is required. Use the primary address when citing or sharing CAIScore.
 
-👉 **[Click to Access CAIScore Online Web App (https://caiscore.crq.de5.net/)](https://caiscore.crq.de5.net/)**
+Choose an expression matrix for one sample, enter age and TNM stage, then select **Run prediction** to view the CAIScore, potential immune escape stratum, 1- to 5-year overall survival estimates and survival curve. To try the app first, select **Load example**.
 
-> [!TIP]
-> **Key Highlights of the Web Edition**
-> - **Instant Access** — Open the app in a modern browser without downloading the desktop archive.
-> - **Cross-Platform Access** — Use a Mac, Windows PC, tablet, or phone.
-> - **Prognostic Estimates** — Upload one expression profile and enter age and TNM stage to view CAIScore, score-based stratification of potential immune escape, and 1- to 5-year OS estimates.
+| Link | When to use it | Where the sample is processed |
+| --- | --- | --- |
+| **[Primary site · caiscore.crq.de5.net](https://caiscore.crq.de5.net/)** | Routine use and citations | In your browser. The sample file stays on your device. |
+| [Cloudflare alternate · caiscore.pages.dev](https://caiscore.pages.dev/) | If the primary domain is unreachable, open the same app here. | In your browser. The sample file stays on your device. |
+| [Independent backup · ModelScope](https://modelscope.cn/studios/RuiqiuChen/CAIScore) | If both Cloudflare addresses are unavailable | Selecting a file uploads it to the server hosted on ModelScope for processing. |
+
+> The first prediction on either Cloudflare address downloads about 26 MB of reference data. Keep the page open while it loads. Use only de-identified data authorized for research. If third-party uploads are prohibited, use either Cloudflare address or the offline desktop app.
 
 ---
 
@@ -192,7 +196,7 @@ The two criteria are unrounded CAIScore > 2.3 and nomogram total points > 100. H
 <details>
 <summary><b>Input format, sample output and setup from source</b></summary>
 
-Desktop input is a tab-separated gene-by-sample matrix. The first column holds gene symbols. All samples in a submission share the same clinical parameters. Scores depend on gene coverage and the combined reference and input matrix. The desktop app runs locally. The web app receives uploaded data. Use de-identified data only.
+Desktop input is a tab-separated gene-by-sample matrix. The first column holds gene symbols. All samples in a submission share the same clinical parameters. Scores depend on gene coverage and the combined reference and input matrix. The desktop app runs locally. Both Cloudflare addresses process one sample at a time in your browser. The ModelScope backup uploads the sample to a server. Use only authorized, de-identified data.
 
 When working from a Git checkout, copy b03.rds and reference_matrix.rds from the macOS source download into caiscore_source/. Verify with `shasum -a 256 -c resources.sha256`. Run `python3 caiscore_desktop_app.py --check-sample` and check for exit code zero. Then start `python3 caiscore_desktop_app.py`. The Windows build uses PyInstaller and CAIScore.spec. The distributed Windows archive includes its own R runtime.
 
